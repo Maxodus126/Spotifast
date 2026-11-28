@@ -45,12 +45,11 @@
     .nav-links a { color: var(--text-dim); font-weight: 600; font-size: 14px; }
     .nav-links a:hover { color: var(--text); text-decoration: none; }
 
-    .wave {
-      width: 30px; height: 19px; flex: none;
-      color: var(--accent);
+    .logo {
+      width: 30px; height: 30px; flex: none;
       shape-rendering: geometricPrecision;
     }
-    .wave line { stroke: currentColor; stroke-linecap: round; }
+    .logo line { stroke-linecap: round; }
 
     /* Hero */
     .hero { padding: 64px 0 40px; text-align: center; }
@@ -127,15 +126,7 @@
     <div class="container">
       <nav class="nav" aria-label="Primary">
         <span class="brand">
-          <svg class="wave" viewBox="0 0 100 64" aria-hidden="true" focusable="false">
-            <g fill="none" stroke-width="9">
-              <line x1="8" y1="28" x2="8" y2="36" />
-              <line x1="26" y1="18" x2="26" y2="46" />
-              <line x1="44" y1="8" x2="44" y2="56" />
-              <line x1="62" y1="20" x2="62" y2="44" />
-              <line x1="80" y1="30" x2="80" y2="34" />
-            </g>
-          </svg>
+          <img class="logo" src="assets/logo.svg" width="30" height="30" alt="" aria-hidden="true">
           Spotifast
         </span>
         <div class="nav-links">
@@ -150,7 +141,7 @@
   <main>
     <section class="hero">
       <div class="container">
-        <span class="eyebrow">Spotifast CLI</span>
+        <img class="hero-logo" src="assets/logo.svg" alt="Spotifast logo" width="120" height="120">
         <h1>Customize Spotify from the command line.</h1>
         <p>Change colors, inject CSS, add extensions and custom apps to the official Spotify desktop client. Spotifast is a community-driven fork of Spicetify CLI.</p>
         <div class="hero-actions">
