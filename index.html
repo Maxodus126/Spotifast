@@ -6,21 +6,23 @@
   <title>Spotifast · Customize Spotify from the command line</title>
   <meta name="description" content="Spotifast, command-line tool to customize the official Spotify desktop client. Colors, CSS, extensions, and custom apps." />
   <link rel="canonical" href="https://maxodus126.github.io/Spotifast/" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='40' fill='%230a0c0f'/%3E%3Cg fill='none' stroke='url(%23g)' stroke-linecap='round'%3E%3Cline x1='48' y1='94' x2='48' y2='106' stroke-width='9'/%3E%3Cline x1='68' y1='84' x2='68' y2='116' stroke-width='10'/%3E%3Cline x1='88' y1='72' x2='88' y2='128' stroke-width='11'/%3E%3Cline x1='124' y1='80' x2='124' y2='120' stroke-width='11'/%3E%3Cline x1='144' y1='90' x2='144' y2='110' stroke-width='10'/%3E%3Cline x1='160' y1='95' x2='160' y2='105' stroke-width='9'/%3E%3C/g%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1' gradientUnits='objectBoundingBox'%3E%3Cstop offset='0' stop-color='%231ed760'/%3E%3Cstop offset='1' stop-color='%2300c2ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='40' fill='%230a0d11'/%3E%3Cg fill='none' stroke='url(%23g)' stroke-linecap='round'%3E%3Cline x1='46' y1='92' x2='46' y2='108' stroke-width='8'/%3E%3Cline x1='63' y1='82' x2='63' y2='118' stroke-width='9'/%3E%3Cline x1='80' y1='68' x2='80' y2='132' stroke-width='10'/%3E%3Cline x1='97' y1='58' x2='97' y2='142' stroke-width='11'/%3E%3Cline x1='114' y1='72' x2='114' y2='128' stroke-width='10'/%3E%3Cline x1='131' y1='84' x2='131' y2='116' stroke-width='9'/%3E%3C/g%3E%3Cdefs%3E%3ClinearGradient id='g' x1='30' y1='40' x2='170' y2='160' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%232dff8f'/%3E%3Cstop offset='.5' stop-color='%231ed760'/%3E%3Cstop offset='1' stop-color='%2300c2ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" /></noscript>
   <style>
     :root {
-      --bg: #0a0c0f;
-      --surface: #13161a;
-      --line: #24292f;
-      --text: #f4f6f8;
-      --text-dim: #98a2ae;
+      --bg: #0a0d11;
+      --surface: #12171d;
+      --surface-2: #171d24;
+      --line: #232b33;
+      --text: #eaf1ea;
+      --text-dim: #9aa7a0;
       --accent: #1ed760;
       --accent-deep: #19c955;
-      --radius: 12px;
+      --accent-cyan: #00c2ff;
+      --radius: 14px;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -31,89 +33,106 @@
       font-family: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
     }
     a { color: var(--accent); text-decoration: none; cursor: pointer; }
     a:hover { text-decoration: underline; }
     a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
-    header.site { border-bottom: 1px solid var(--line); }
-    .nav { display: flex; align-items: center; gap: 22px; padding: 18px 0; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; color: var(--text); }
-    .brand:hover { text-decoration: none; }
-    .nav-links { margin-left: auto; display: flex; gap: 20px; align-items: center; }
-    .nav-links a { color: var(--text-dim); font-weight: 600; font-size: 14px; }
-    .nav-links a:hover { color: var(--text); text-decoration: none; }
-
-    .logo {
-      width: 30px; height: 30px; flex: none;
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    .wave {
+      width: 34px; height: 22px; flex: none;
+      color: var(--accent);
       shape-rendering: geometricPrecision;
     }
-    .logo line { stroke-linecap: round; }
+    .wave line { stroke: currentColor; stroke-linecap: round; }
+
+    /* Header */
+    header.site { border-bottom: 1px solid var(--line); }
+    .nav { display: flex; align-items: center; gap: 28px; padding: 20px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--text); }
+    .brand:hover { text-decoration: none; }
+    .nav-links { margin-left: auto; display: flex; gap: 22px; align-items: center; }
+    .nav-links a { color: var(--text-dim); font-weight: 600; font-size: 15px; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
 
     /* Hero */
-    .hero { padding: 64px 0 40px; text-align: center; }
-    .eyebrow { display: inline-block; margin: 0 0 14px; font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: 0.05em; text-transform: uppercase; }
-    .hero h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 16px; font-weight: 800; }
-    .hero p { color: var(--text-dim); font-size: 17px; max-width: 56ch; margin: 0 auto 24px; }
-    .hero-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .hero-actions > * { min-width: 0; }
-    .install-card pre { white-space: pre-wrap; word-break: break-all; }
-    .btn {
-      height: 44px; padding: 0 20px; border-radius: 10px; border: 0;
-      font-family: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
-      transition: background 120ms ease, transform 120ms ease;
+    .hero { padding: 72px 0 40px; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
+    .hero-grid > * { min-width: 0; }
+    .eyebrow {
+      display: inline-block; margin: 0 0 16px;
+      font-size: 14px; font-weight: 700; color: var(--accent);
+      letter-spacing: 0.04em; text-transform: uppercase;
     }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: var(--accent); color: #05180e; }
-    .btn-primary:hover { background: #2cee78; }
-    .btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
-    .btn-ghost:hover { background: #1c2127; border-color: #2e353d; }
+    h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 20px; font-weight: 800; }
+    .hero p.lede { font-size: 19px; color: var(--text-dim); margin: 0 0 28px; max-width: 46ch; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .hero-badges img { height: 24px; border-radius: 6px; }
 
-    /* Install cards (real commands) */
-    .install-section { padding: 52px 0; background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .install-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 20px; }
+    /* Install card (real, copyable) */
     .install-card {
-      background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 6px 6px 6px 18px; display: flex; align-items: center; gap: 12px;
     }
-    .install-card h3 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
-    .install-card p { margin: 0 0 12px; color: var(--text-dim); font-size: 14px; }
-    .install-card pre {
-      margin: 0; background: #05080b; border: 1px solid var(--line); border-radius: 8px; padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.5; overflow-x: auto;
+    .install-card code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 13.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .copy-btn {
+      margin-left: auto; flex: none; height: 40px; padding: 0 14px;
+      background: var(--accent); color: #062b16; border: 0; border-radius: 9px;
+      font-family: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer;
+      transition: background 120ms ease;
     }
-    .install-card .copy-btn {
-      margin-top: 8px; width: 100%;
-    }
+    .copy-btn:hover { background: #2cee78; }
+    .copy-btn:active { background: var(--accent-deep); }
+    .copy-btn[data-copied="true"] { background: var(--accent-deep); }
+    .install-note { font-size: 13px; color: var(--text-dim); margin-top: 10px; }
 
-    /* Features */
-    .features { padding: 52px 0; }
-    .section-head { max-width: 640px; margin: 0 auto 32px; text-align: center; }
-    .section-head h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: -0.01em; }
-    .section-head p { color: var(--text-dim); margin: 0; font-size: 15px; }
-    .feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 8px; }
-    .feature-card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
-    }
-    .feature-card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
-    .feature-card p { margin: 0; color: var(--text-dim); font-size: 13.5px; }
-    .feature-card .tag { display: inline-block; margin-bottom: 10px; font-size: 11.5px; font-weight: 700; color: var(--accent); background: rgba(30, 215, 96, 0.08); border: 1px solid rgba(30, 215, 96, 0.2); padding: 2px 8px; border-radius: 999px; }
+    /* Sections */
+    section { padding: 56px 0; }
+    .section-head { max-width: 640px; margin-bottom: 36px; }
+    .section-head h2 { font-size: 28px; margin: 0 0 10px; letter-spacing: -0.01em; }
+    .section-head p { color: var(--text-dim); margin: 0; font-size: 16px; }
 
-    footer.site { border-top: 1px solid var(--line); padding: 40px 0 60px; }
-    .footer-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-bottom: 24px; }
-    .footer-grid h4 { margin: 0 0 10px; font-size: 13px; color: var(--text); }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .feature {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 24px;
+    }
+    .feature.wide { grid-column: span 2; background: linear-gradient(180deg, var(--surface-2), var(--surface)); }
+    .feature h3 { margin: 0 0 8px; font-size: 17px; }
+    .feature p { margin: 0; color: var(--text-dim); font-size: 14.5px; }
+    .feature .tag { display: inline-block; margin-bottom: 12px; font-size: 12.5px; font-weight: 700; color: var(--accent); background: rgba(30, 215, 96, 0.08); border: 1px solid rgba(30, 215, 96, 0.25); padding: 3px 9px; border-radius: 999px; }
+
+    .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .steps > * { min-width: 0; }
+    .step code { word-break: break-word; overflow-wrap: anywhere; }
+    .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+    .step .num { font-size: 13px; font-weight: 800; color: var(--accent); display: block; margin-bottom: 8px; }
+    .step h3 { margin: 0 0 6px; font-size: 16px; }
+    .step p { margin: 0; color: var(--text-dim); font-size: 14.5px; }
+    .step code { font-family: "SFMono-Regular", Consolas, Menlo, monospace; font-size: 12.5px; background: var(--surface-2); padding: 2px 6px; border-radius: 5px; }
+
+    footer.site { border-top: 1px solid var(--line); padding: 40px 0 56px; }
+    .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 32px; }
+    .footer-grid h4 { margin: 0 0 12px; font-size: 14px; color: var(--text); }
     .footer-grid ul { list-style: none; margin: 0; padding: 0; }
-    .footer-grid li { margin-bottom: 7px; }
+    .footer-grid li { margin-bottom: 8px; }
     .footer-grid a { color: var(--text-dim); font-size: 14px; }
     .footer-grid a:hover { color: var(--text); }
-    .footer-note { color: var(--text-dim); font-size: 12.5px; text-align: center; line-height: 1.5; }
+    .footer-note { margin-top: 32px; color: var(--text-dim); font-size: 13px; }
 
-    @media (max-width: 720px) {
-      .install-grid { grid-template-columns: 1fr; }
-      .feature-grid { grid-template-columns: repeat(2, 1fr); }
-      .footer-grid { grid-template-columns: 1fr; gap: 18px; }
-      .hero-actions { flex-direction: column; align-items: stretch; }
-      .hero-actions .btn { width: 100%; }
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+      .nav-links { gap: 16px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .feature.wide { grid-column: span 1; }
+      .steps { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+    }
+    @media (max-width: 520px) {
+      .nav { flex-wrap: wrap; gap: 14px; }
+      .nav-links { margin-left: 0; width: 100%; }
+      .install-card { flex-direction: column; align-items: stretch; padding: 14px; }
+      .install-card code { white-space: normal; word-break: break-word; overflow-wrap: anywhere; }
+      .copy-btn { margin-left: 0; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -126,12 +145,20 @@
     <div class="container">
       <nav class="nav" aria-label="Primary">
         <span class="brand">
-          <img class="logo" src="assets/logo.svg" width="30" height="30" alt="" aria-hidden="true">
+          <svg class="wave" viewBox="0 0 100 64" aria-hidden="true" focusable="false">
+            <g fill="none" stroke-width="9">
+              <line x1="8" y1="28" x2="8" y2="36" />
+              <line x1="26" y1="18" x2="26" y2="46" />
+              <line x1="44" y1="8" x2="44" y2="56" />
+              <line x1="62" y1="20" x2="62" y2="44" />
+              <line x1="80" y1="30" x2="80" y2="34" />
+            </g>
+          </svg>
           Spotifast
         </span>
         <div class="nav-links">
-          <a href="#features">Features</a>
           <a href="#install">Install</a>
+          <a href="#features">Features</a>
           <a href="https://github.com/Maxodus126/Spotifast" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
       </nav>
@@ -141,71 +168,94 @@
   <main>
     <section class="hero">
       <div class="container">
-        <img class="hero-logo" src="assets/logo.svg" alt="Spotifast logo" width="120" height="120">
-        <h1>Customize Spotify from the command line.</h1>
-        <p>Change colors, inject CSS, add extensions and custom apps to the official Spotify desktop client. Spotifast is a community-driven fork of Spicetify CLI.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#install">Install now</a>
-          <a class="btn btn-ghost" href="https://github.com/Maxodus126/Spotifast/releases/latest" target="_blank" rel="noopener noreferrer">View releases</a>
+        <div class="hero-grid">
+          <div>
+            <span class="eyebrow">Spotifast CLI</span>
+            <h1>Customize Spotify from the command line.</h1>
+            <p class="lede">
+              Change colors, inject CSS, add extensions and custom apps to the official Spotify desktop client,
+              entirely from your terminal. A community-driven fork of Spicetify CLI.
+            </p>
+            <div class="hero-badges">
+              <a href="https://github.com/Maxodus126/Spotifast/releases/latest" target="_blank" rel="noopener noreferrer">
+                <img src="https://img.shields.io/github/v/release/Maxodus126/Spotifast?include_prereleases" alt="Latest release version" />
+              </a>
+              <a href="https://github.com/Maxodus126/Spotifast/releases" target="_blank" rel="noopener noreferrer">
+                <img src="https://img.shields.io/github/downloads/Maxodus126/Spotifast/total" alt="Total downloads" />
+              </a>
+              <a href="https://github.com/Maxodus126/Spotifast/issues?q=is%3Aissue+is%3Aclosed" target="_blank" rel="noopener noreferrer">
+                <img src="https://img.shields.io/github/issues-closed/Maxodus126/Spotifast" alt="Closed issues" />
+              </a>
+            </div>
+          </div>
+          <div>
+            <div class="install-card" id="install-one">
+              <code>iwr -useb https://raw.githubusercontent.com/Maxodus126/Spotifast/main/install.ps1 | iex</code>
+              <button class="copy-btn" type="button" data-target="install-one">Copy</button>
+            </div>
+            <p class="install-note">One command installs Spotifast, then backs up and applies your config to Spotify.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="install-section" id="install">
+    <section id="features">
       <div class="container">
         <div class="section-head">
-          <h2>Install in one command.</h2>
-          <p>Spotify must already be installed. Run the matching command for your system, then back up and apply.</p>
+          <h2>Everything your client is missing.</h2>
+          <p>Spotifast is a command-line tool with the same engine as Spicetify CLI, rebranded and hardened for broader platform support.</p>
         </div>
-        <div class="install-grid">
-          <div class="install-card">
-            <h3>Windows (PowerShell)</h3>
-            <p>Open PowerShell, not Command Prompt, then run:</p>
-            <pre><code>iwr -useb https://raw.githubusercontent.com/Maxodus126/Spotifast/main/install.ps1 | iex</code></pre>
-            <button class="copy-btn btn-ghost" data-target="ps">Copy</button>
-          </div>
-          <div class="install-card">
-            <h3>Linux / macOS</h3>
-            <p>Run via curl, then back up and apply:</p>
-            <pre><code>curl -fsSL https://raw.githubusercontent.com/Maxodus126/Spotifast/main/install.sh | sh</code></pre>
-            <button class="copy-btn btn-ghost" data-target="sh">Copy</button>
-          </div>
-        </div>
-        <p style="margin-top: 16px; color: var(--text-dim); font-size: 13px;">
-          After installing: <code>spotifast backup</code> then <code>spotifast apply</code>.
-          If Spotify is the Microsoft Store (WindowsApps) build, launch with <code>spotifast auto</code>.
-        </p>
-      </div>
-    </section>
-
-    <section class="features" id="features">
-      <div class="container">
-        <div class="section-head">
-          <h2>What Spotifast does.</h2>
-          <p>The same engine as Spicetify CLI, rebranded, is a command-line tool to customize Spotify.</p>
-        </div>
-        <div class="feature-grid">
-          <div class="feature-card">
+        <div class="features-grid">
+          <div class="feature wide">
             <span class="tag">Colors</span>
-            <h3>Custom colors</h3>
-            <p>Change every color across the Spotify UI.</p>
+            <h3>Recolor everything</h3>
+            <p>Change every color across the Spotify UI with color.ini themes. Active schemes are remembered and re-applied on startup.</p>
           </div>
-          <div class="feature-card">
+          <div class="feature">
             <span class="tag">CSS</span>
-            <h3>CSS injection</h3>
-            <p>Full control over styling with your own CSS.</p>
+            <h3>Full CSS control</h3>
+            <p>Inject your own stylesheets for pixel-level control over the interface.</p>
           </div>
-          <div class="feature-card">
+          <div class="feature">
             <span class="tag">Extensions</span>
-            <h3>Extensions</h3>
-            <p>Add functionality, control the player, remap keys.</p>
+            <h3>Add functionality</h3>
+            <p>Load extensions that control the player, remap keys, and reshape behavior.</p>
           </div>
-          <div class="feature-card">
+          <div class="feature">
             <span class="tag">Apps</span>
-            <h3>Custom apps</h3>
-            <p>Add new pages like lyrics, new releases and Reddit.</p>
+            <h3>New views</h3>
+            <p>Mount custom apps that add whole new pages to your sidebar.</p>
+          </div>
+          <div class="feature">
+            <span class="tag">Backup</span>
+            <h3>Safe & reversible</h3>
+            <p>Back up the pristine Spotify state before applying, and restore it anytime.</p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="container">
+        <div class="section-head">
+          <h2>Install in two steps.</h2>
+          <p>Spotify must already be installed. Spotifast modifies Spotify's desktop client, so separate Spotify's Microsoft Store version first on Windows.</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <span class="num">Step 1</span>
+            <h3>Run the installer</h3>
+            <p>Open PowerShell and run the one-liner below. It installs the CLI, then backs up and applies.</p>
+            <p><code>iwr -useb https://raw.githubusercontent.com/Maxodus126/Spotifast/main/install.ps1 | iex</code></p>
+          </div>
+          <div class="step">
+            <span class="num">Step 2</span>
+            <h3>Back up and apply</h3>
+            <p>After install, save a snapshot of your default client, then apply your theme and extensions.</p>
+            <p><code>spotifast backup</code> then <code>spotifast apply</code></p>
+          </div>
+        </div>
+        <p class="install-note">If Spotify is the Microsoft Store (WindowsApps) build, launch with <code>spotifast auto</code>, since modified apps only load from that entry point.</p>
       </div>
     </section>
   </main>
@@ -215,8 +265,8 @@
       <div class="footer-grid">
         <div>
           <h4>Spotifast CLI</h4>
-          <p style="color: var(--text-dim); font-size: 14px; margin: 0; max-width: 30ch;">
-            A rebranded fork of Spicetify CLI, licensed under LGPL-2.1.
+          <p style="color: var(--text-dim); font-size: 14px; margin: 0; max-width: 34ch;">
+            A community-driven fork of Spicetify CLI, licensed under LGPL-2.1.
           </p>
         </div>
         <div>
@@ -224,12 +274,13 @@
           <ul>
             <li><a href="https://github.com/Maxodus126/Spotifast/releases" target="_blank" rel="noopener noreferrer">Releases</a></li>
             <li><a href="https://github.com/Maxodus126/Spotifast/issues" target="_blank" rel="noopener noreferrer">Issues</a></li>
-            <li><a href="https://github.com/Maxodus126/spotifast-marketplace" target="_blank" rel="noopener noreferrer">Spotifast Marketplace</a></li>
+            <li><a href="https://github.com/Maxodus126/Spotifast/wiki" target="_blank" rel="noopener noreferrer">Wiki</a></li>
           </ul>
         </div>
         <div>
           <h4>Project</h4>
           <ul>
+            <li><a href="https://github.com/Maxodus126/spotifast-marketplace" target="_blank" rel="noopener noreferrer">Spotifast Marketplace</a></li>
             <li><a href="https://github.com/spicetify/cli" target="_blank" rel="noopener noreferrer">Spicetify CLI (upstream)</a></li>
           </ul>
         </div>
@@ -243,9 +294,10 @@
       var buttons = document.querySelectorAll(".copy-btn");
       buttons.forEach(function (btn) {
         btn.addEventListener("click", function () {
-          var target = document.getElementById("ps") || document.getElementById("sh");
-          var pre = btn.closest(".install-card").querySelector("pre code");
-          var text = pre ? pre.textContent.trim() : "";
+          var targetId = btn.getAttribute("data-target");
+          var card = document.getElementById(targetId);
+          var code = card ? card.querySelector("code") : null;
+          var text = code ? code.textContent.trim() : "";
           if (!text) return;
           var done = function () {
             btn.setAttribute("data-copied", "true");
