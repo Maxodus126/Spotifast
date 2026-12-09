@@ -14,10 +14,10 @@ Salin folder ini, lalu jalankan dari terminal (CMD/PowerShell):
 Jalankan sebagai Administrator, atau biarkan skrip tanya:
 
 ```powershell
-iwr -useb https://raw.githubusercontent.com/spotifast/cli/main/install.ps1 | iex
+iwr -useb https://raw.githubusercontent.com/Maxodus126/Spotifast/main/install.ps1 | iex
 ```
 
-*(Repo GitHub masih belum ada — sementara gunakan `.\spotifast.exe` dari folder lokal.)*
+*(Jika folder lokal ini belum di-push ke GitHub, sementara gunakan `.\spotifast.exe` dari folder lokal.)*
 
 ## 3. Mulai modifikasi Spotify
 Spotify harus **terdahulu terpasang** dari spotify.com.

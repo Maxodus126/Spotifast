@@ -55,7 +55,7 @@ func AdditionalOptions(appsFolderPath string, flags Flag) {
 				filesToModified[snapshotPath] = append(filesToModified[snapshotPath], insertCustomAppChunkMap)
 			}
 		} else {
-			utils.PrintError("Spotify version mismatch with Spicetify. Please report it on our github repository.")
+			utils.PrintError("Spotify version mismatch with Spotifast. Please report it on our github repository.")
 			utils.PrintInfo("Spotifast might have been updated for this version already. Please run `spotifast update` to check for a new version.")
 			utils.PrintInfo("If one isn't available yet, please wait for an update to be released or downgrade Spotify to a supported version.")
 		}
@@ -414,7 +414,7 @@ func insertCustomApp(jsPath string, flags Flag) {
 			customAppElementPatterns())
 
 		if (len(reactSymbs) < 3) || (len(eleSymbs) < 3) {
-			utils.PrintError("Spotify version mismatch with Spicetify. Please report it on our github repository.")
+			utils.PrintError("Spotify version mismatch with Spotifast. Please report it on our github repository.")
 			utils.PrintInfo("Spotifast might have been updated for this version already. Please run `spotifast update` to check for a new version.")
 			utils.PrintInfo("If one isn't available yet, please wait for an update to be released or downgrade Spotify to a supported version.")
 			return content
@@ -638,7 +638,7 @@ func insertVersionInfo(jsPath string, flags Flag) {
 			`(\w+(?:\(\))?\.createElement|\([\w$\.,]+\))\([\w\."]+,[\w{}():,]+\.containerVersion\}?\),`,
 			func(submatches ...string) string {
 				return fmt.Sprintf(`%s%s("details",{children: [
-					%s("summary",{children: "Spicetify v" + Spicetify.Config.version}),
+					%s("summary",{children: "Spotifast v" + Spicetify.Config.version}),
 					%s("li",{children: "Theme: " + Spicetify.Config.current_theme + (Spicetify.Config.color_scheme && " / ") + Spicetify.Config.color_scheme}),
 					%s("li",{children: "Extensions: " + Spicetify.Config.extensions.join(", ")}),
 					%s("li",{children: "Custom apps: " + Spicetify.Config.custom_apps.join(", ")}),
