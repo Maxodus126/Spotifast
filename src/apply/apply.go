@@ -55,7 +55,7 @@ func AdditionalOptions(appsFolderPath string, flags Flag) {
 				filesToModified[snapshotPath] = append(filesToModified[snapshotPath], insertCustomAppChunkMap)
 			}
 		} else {
-			utils.PrintError("Spotify version mismatch with Spotifast. Please report it on our github repository.")
+			utils.PrintError("Spotify version mismatch with Spicetify. Please report it on our github repository.")
 			utils.PrintInfo("Spotifast might have been updated for this version already. Please run `spotifast update` to check for a new version.")
 			utils.PrintInfo("If one isn't available yet, please wait for an update to be released or downgrade Spotify to a supported version.")
 		}
@@ -136,17 +136,6 @@ func UserAsset(appsFolderPath, themeFolder string) {
 	}
 }
 
-// htmlEscape escapes a value for embedding inside an HTML attribute/script
-// tag so a config-provided name cannot break out of the tag or inject markup.
-func htmlEscape(s string) string {
-	s = strings.ReplaceAll(s, "&", "&amp;")
-	s = strings.ReplaceAll(s, "<", "&lt;")
-	s = strings.ReplaceAll(s, ">", "&gt;")
-	s = strings.ReplaceAll(s, `"`, "&quot;")
-	s = strings.ReplaceAll(s, "'", "&#39;")
-	return s
-}
-
 func htmlMod(htmlPath string, flags Flag) {
 	var extensionsHTML strings.Builder
 	var helperHTML strings.Builder
@@ -193,24 +182,21 @@ func htmlMod(htmlPath string, flags Flag) {
 	}
 
 	for _, v := range flags.Extension {
-		esc := htmlEscape(v)
-		if strings.HasSuffix(esc, ".mjs") {
-			fmt.Fprintf(&extensionsHTML, "<script defer type='module' src='extensions/%s'></script>\n", esc)
+		if strings.HasSuffix(v, ".mjs") {
+			fmt.Fprintf(&extensionsHTML, "<script defer type='module' src='extensions/%s'></script>\n", v)
 		} else {
-			fmt.Fprintf(&extensionsHTML, "<script defer src='extensions/%s'></script>\n", esc)
+			fmt.Fprintf(&extensionsHTML, "<script defer src='extensions/%s'></script>\n", v)
 		}
 	}
 
 	for _, v := range flags.CustomApp {
-		esc := htmlEscape(v)
 		manifest, _, err := utils.GetAppManifest(v)
 		if err == nil {
 			for _, extensionFile := range manifest.ExtensionFiles {
-				escExt := htmlEscape(extensionFile)
-				if strings.HasSuffix(escExt, ".mjs") {
-					fmt.Fprintf(&extensionsHTML, "<script defer type='module' src='extensions/%s/%s'></script>\n", esc, escExt)
+				if strings.HasSuffix(extensionFile, ".mjs") {
+					fmt.Fprintf(&extensionsHTML, "<script defer type='module' src='extensions/%s/%s'></script>\n", v, extensionFile)
 				} else {
-					fmt.Fprintf(&extensionsHTML, "<script defer src='extensions/%s/%s'></script>\n", esc, escExt)
+					fmt.Fprintf(&extensionsHTML, "<script defer src='extensions/%s/%s'></script>\n", v, extensionFile)
 				}
 			}
 		}
@@ -414,7 +400,7 @@ func insertCustomApp(jsPath string, flags Flag) {
 			customAppElementPatterns())
 
 		if (len(reactSymbs) < 3) || (len(eleSymbs) < 3) {
-			utils.PrintError("Spotify version mismatch with Spotifast. Please report it on our github repository.")
+			utils.PrintError("Spotify version mismatch with Spicetify. Please report it on our github repository.")
 			utils.PrintInfo("Spotifast might have been updated for this version already. Please run `spotifast update` to check for a new version.")
 			utils.PrintInfo("If one isn't available yet, please wait for an update to be released or downgrade Spotify to a supported version.")
 			return content
@@ -638,7 +624,7 @@ func insertVersionInfo(jsPath string, flags Flag) {
 			`(\w+(?:\(\))?\.createElement|\([\w$\.,]+\))\([\w\."]+,[\w{}():,]+\.containerVersion\}?\),`,
 			func(submatches ...string) string {
 				return fmt.Sprintf(`%s%s("details",{children: [
-					%s("summary",{children: "Spotifast v" + Spicetify.Config.version}),
+					%s("summary",{children: "Spicetify v" + Spicetify.Config.version}),
 					%s("li",{children: "Theme: " + Spicetify.Config.current_theme + (Spicetify.Config.color_scheme && " / ") + Spicetify.Config.color_scheme}),
 					%s("li",{children: "Extensions: " + Spicetify.Config.extensions.join(", ")}),
 					%s("li",{children: "Custom apps: " + Spicetify.Config.custom_apps.join(", ")}),

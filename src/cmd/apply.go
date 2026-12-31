@@ -15,11 +15,9 @@ import (
 
 // Apply .
 func Apply(spicetifyVersion string) {
-	utils.MigrateConfigFolder()
-
 	backupSpicetifyVersion := backupSection.Key("with").MustString("")
-	if spicetifyVersion != backupSpicetifyVersion && spicetifyVersion != "Dev" && backupSpicetifyVersion != "Dev" {
-		utils.PrintInfo(`Preprocessed Spotify data is outdated. Please run "spotifast restore backup apply" to receive new features and bug fixes`)
+	if spicetifyVersion != backupSpicetifyVersion {
+		utils.PrintInfo(`Preprocessed Spotify data is outdated. Please run "spicetify restore backup apply" to receive new features and bug fixes`)
 		os.Exit(1)
 	}
 
@@ -270,7 +268,7 @@ func pushExtensions(destExt string, list ...string) {
 					mapping := utils.FindSymbol("", lines[i], []string{
 						`//\s*spicetify_map\{(.+?)\}\{(.+?)\}`,
 					})
-					if len(mapping) > 0 && i+1 < len(lines) {
+					if len(mapping) > 0 {
 						lines[i+1] = strings.Replace(lines[i+1], mapping[0], mapping[1], 1)
 					}
 				}
@@ -308,12 +306,10 @@ func RefreshApps(list ...string) {
 		if err != nil {
 			manifestFileContent = []byte{'{', '}'}
 		}
-		if err := os.WriteFile(
+		os.WriteFile(
 			filepath.Join(appDestPath, "xpui", appName+".json"),
 			manifestFileContent,
-			0700); err != nil {
-			utils.PrintError("failed writing " + appName + ".json: " + err.Error())
-		}
+			0700)
 
 		var manifestJson utils.AppManifest
 		if err = json.Unmarshal(manifestFileContent, &manifestJson); err == nil {
@@ -377,12 +373,10 @@ func RefreshApps(list ...string) {
 }}]);`,
 			appName, appName, jsFileContent)
 
-		if err := os.WriteFile(
+		os.WriteFile(
 			filepath.Join(appDestPath, "xpui", appName+".js"),
 			[]byte(jsTemplate),
-			0700); err != nil {
-			utils.PrintError("failed writing " + appName + ".js: " + err.Error())
-		}
+			0700)
 
 		cssFile := filepath.Join(customAppPath, "style.css")
 		cssFileContent, err := os.ReadFile(cssFile)

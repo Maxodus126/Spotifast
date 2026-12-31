@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -52,11 +53,8 @@ func WatchRecursive(root string, callbackEach func(fileName string, err error), 
 	for {
 		finalCallback := false
 
-		filepath.WalkDir(root, func(filePath string, info os.DirEntry, err error) error {
-			if err != nil || info == nil {
-				return err
-			}
-			if info.IsDir() {
+		filepath.WalkDir(root, func(filePath string, info os.DirEntry, walkErr error) error {
+			if walkErr != nil || info == nil || info.IsDir() {
 				return nil
 			}
 
@@ -93,11 +91,18 @@ type debugger struct {
 	WebSocketDebuggerUrl string
 }
 
+var debuggerClient = &http.Client{Timeout: 2 * time.Second}
+
 // GetDebuggerPath fetches opening debugger list from localhost and returns
 // the Spotify one.
 func GetDebuggerPath() string {
-	res, err := HTTPClient.Get("http://localhost:9222/json/list")
+	res, err := debuggerClient.Get("http://localhost:9222/json/list")
 	if err != nil {
+		return ""
+	}
+	defer res.Body.Close()
+
+	if res.StatusCode != http.StatusOK {
 		return ""
 	}
 

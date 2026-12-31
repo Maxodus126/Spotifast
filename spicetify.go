@@ -5,7 +5,6 @@ import (
 	"io"
 	"log"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -135,8 +134,6 @@ func init() {
 		}
 	}
 
-	utils.MigrateConfigFolder()
-	utils.MigrateFolders()
 	cmd.InitConfig(quiet)
 
 	if len(commands) < 1 {
@@ -220,8 +217,6 @@ func main() {
 
 				if len(commands) == 0 && len(flags) == 0 {
 					return utils.GetExecutableDir(), nil
-				} else if slices.Contains(flags, "-c") {
-					return cmd.GetConfigPath(), nil
 				} else if commands[0] == "all" {
 					return cmd.AllPaths()
 				} else if commands[0] == "userdata" {
@@ -280,32 +275,24 @@ func main() {
 
 	utils.PrintBold("spotifast v" + version)
 	if slices.Contains(commands, "upgrade") || slices.Contains(commands, "update") {
-		updateStatus := cmd.Update(version)
-		spotifyPath := filepath.Join(cmd.GetSpotifyPath(), "Apps")
+		// Update renames the running binary, so get its path first
 		ex, err := os.Executable()
 		if err != nil {
 			ex = "spotifast"
 		}
+		updateStatus := cmd.Update(version)
+		spotifyPath := filepath.Join(cmd.GetSpotifyPath(), "Apps")
 
 		if updateStatus {
 			spotStat := spotifystatus.Get(spotifyPath)
-			cmds := []string{"backup", "apply"}
-			if !spotStat.IsBackupable() {
-				cmds = append([]string{"restore"}, cmds...)
+			childFlags := slices.Clone(flags)
+			if bypassAdminCheck {
+				childFlags = append(childFlags, "--bypass-admin")
 			}
-
-			// Re-exec the updated binary with the original subcommands,
-			// minus the top-level "update"/"upgrade" keyword so we don't
-			// loop forever re-triggering the update.
-			restartArgs := slices.DeleteFunc(append([]string{}, commands...), func(s string) bool {
-				return s == "update" || s == "upgrade"
-			})
-			cmds = append(cmds, restartArgs...)
-			cmd := exec.Command(ex, cmds...)
-			utils.CmdScanner(cmd)
-			// The re-exec'd child performs backup+apply. Stop the old process here
-			// so the work is not applied a second time with stale in-memory state.
-			return
+			if err := cmd.ReapplyAfterUpdate(ex, childFlags, !spotStat.IsBackupable()); err != nil {
+				utils.PrintError("Spicetify was updated, but re-applying failed")
+				utils.Fatal(err)
+			}
 		}
 
 		spotStat := spotifystatus.Get(spotifyPath)

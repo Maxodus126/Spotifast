@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net/http"
 	"os"
 	"path"
 	"path/filepath"
@@ -54,7 +55,7 @@ func applyPatches(input string, patches []Patch) string {
 
 func readRemoteCssMap(tag string, cssTranslationMap *map[string]string) error {
 	var cssMapURL string = "https://raw.githubusercontent.com/Maxodus126/Spotifast/" + tag + "/css-map.json"
-	cssMapResp, err := utils.HTTPClient.Get(cssMapURL)
+	cssMapResp, err := http.Get(cssMapURL)
 	if err != nil {
 		return err
 	}
@@ -118,31 +119,6 @@ func Start(version string, spotifyBasePath string, extractedAppsPath string, fla
 	cssMapCSSReplacer := strings.NewReplacer(cssMapCSSPairs...)
 
 	spotifyVersion := utils.ParseSpotifyVersion(flags.SpotifyVer)
-
-	var spotifyBinaryPath string
-	switch runtime.GOOS {
-	case "windows":
-		dllPath := filepath.Join(spotifyBasePath, "spotify.dll")
-		exePath := filepath.Join(spotifyBasePath, "spotify.exe")
-
-		if _, err := os.Stat(dllPath); err == nil {
-			spotifyBinaryPath = dllPath
-		} else if _, err := os.Stat(exePath); err == nil {
-			spotifyBinaryPath = exePath
-		} else {
-			utils.PrintError("Could not find spotify.dll or spotify.exe in Spotify installation directory")
-			utils.Fatal(errors.New("aborting the patching process due to missing Spotify binaries"))
-		}
-	case "darwin":
-		spotifyBinaryPath = filepath.Join(spotifyBasePath, "..", "MacOS", "Spotify")
-	}
-
-	if spotifyBinaryPath != "" {
-		if err := validateReleaseBuild(spotifyBinaryPath); err != nil {
-			utils.PrintError(err.Error())
-			utils.Fatal(errors.New("aborting the patching process due to unsupported build"))
-		}
-	}
 
 	frameworkResourcesPath := ""
 	switch runtime.GOOS {
@@ -885,7 +861,6 @@ var cssMapBareKeySpaceRe = regexp.MustCompile(`\b[a-zA-Z0-9_]{16,21}[ \t]+:`)
 var contextMenuComponentPattern = regexp.MustCompile(`function\(\{((?:[^{}]|\{[^{}]*\})*)\},[\w$]+\)\{`)
 var contextMenuChildrenPattern = regexp.MustCompile(`(?:^|,)\s*children\s*:\s*([\w$]+)`)
 var uriObjRe = regexp.MustCompile(`(?:class ([\w$_]+)\{constructor|([\w$_]+)=function\(\)\{function ?[\w$_]+)\([\w$.,={}]+\)\{[\w !?:=.,>&(){}[\];]*this\.hasBase62Id`)
-var buildRegex = regexp.MustCompile(`(Master|Release|PR|Local) Build.+(?:cef_)?(\d+\.\d+\.\d+\+g[0-9a-f]+\+chromium-\d+\.\d+\.\d+\.\d+)`)
 
 func patchContextMenuV2(input string) string {
 	insertionIndex := -1
@@ -1125,34 +1100,12 @@ func exposeAPIs_vendor(input string) string {
 	return applyPatches(input, vendorPatches)
 }
 
-func validateReleaseBuild(spotifyBinaryPath string) error {
-	fileContent, err := os.ReadFile(spotifyBinaryPath)
-	if err != nil {
-		return fmt.Errorf("could not read %s: %w", filepath.Base(spotifyBinaryPath), err)
-	}
-
-	matches := buildRegex.FindSubmatch(fileContent)
-
-	if len(matches) == 0 {
-		utils.PrintWarning(fmt.Sprintf("Could not detect Spotify build type in %s, skipping validation", filepath.Base(spotifyBinaryPath)))
-		return nil
-	}
-
-	buildType := string(matches[1])
-	if buildType != "Release" {
-		return fmt.Errorf("detected %s Spotify build! spotifast works only on Release builds. Please install latest Release version of Spotify", buildType)
-	}
-
-	utils.PrintSuccess(fmt.Sprintf("Spotify's build type is %s. Continuing...", string(matches[1])))
-	return nil
-}
-
 type githubRelease = utils.GithubRelease
 
 func splitVersion(version string) ([3]int, error) {
 	vstring := version
-	if len(vstring) > 0 && vstring[0:1] == "v" {
-		vstring = vstring[1:]
+	if vstring[0:1] == "v" {
+		vstring = version[1:]
 	}
 	vSplit := strings.Split(vstring, ".")
 	var vInts [3]int
@@ -1194,7 +1147,7 @@ func FetchLatestTagMatchingVersion(version string) (string, error) {
 	if version == "Dev" {
 		return "Dev", nil
 	}
-	res, err := utils.HTTPClient.Get("https://api.github.com/repos/Maxodus126/Spotifast/releases")
+	res, err := http.Get("https://api.github.com/repos/Maxodus126/Spotifast/releases")
 	if err != nil {
 		return "", err
 	}
@@ -1210,9 +1163,6 @@ func FetchLatestTagMatchingVersion(version string) (string, error) {
 		return "", err
 	}
 	curVer := strings.Split(version, ".")
-	if len(curVer) < 3 {
-		return "", errors.New("invalid version string")
-	}
 	curVerMin, err2 := strconv.Atoi(curVer[2])
 	if err2 != nil {
 		return "", err2

@@ -5,84 +5,27 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 )
 
-func MigrateConfigFolder() {
-	if runtime.GOOS == "windows" {
-		source := filepath.Join(os.Getenv("USERPROFILE"), ".spicetify")
-		if _, err := os.Stat(source); err == nil {
-			spinner, _ := Spinner.Start("Migrating config folder")
-			destination := GetSpotifastFolder()
-			err := Copy(source, destination, true, nil)
-			if err != nil {
-				spinner.Fail("Failed to migrate config folder")
-				Fatal(err)
-			}
-			os.RemoveAll(source)
-			spinner.Success("Migrated config folder")
-		}
-	}
-}
-
-func MigrateFolders() {
-	backupPath := filepath.Join(GetSpotifastFolder(), "Backup")
-	extractedPath := filepath.Join(GetSpotifastFolder(), "Extracted")
-
-	if _, err := os.Stat(backupPath); err == nil {
-		newBackupPath := GetStateFolder("Backup")
-		oldAbs, err := filepath.Abs(backupPath)
-		if err != nil {
-			Fatal(err)
-		}
-		newAbs, err := filepath.Abs(newBackupPath)
-		if err != nil {
-			Fatal(err)
-		}
-
-		if oldAbs != newAbs {
-			spinner, _ := Spinner.Start("Migrating backup folder")
-			err := Copy(backupPath, newBackupPath, true, nil)
-			if err != nil {
-				spinner.Fail("Failed to migrate backup folder")
-				Fatal(err)
-			}
-			os.RemoveAll(backupPath)
-			spinner.Success("Migrated backup folder")
-		}
-	}
-
-	if _, err := os.Stat(extractedPath); err == nil {
-		newExtractedPath := GetStateFolder("Extracted")
-		oldAbs, err := filepath.Abs(extractedPath)
-		if err != nil {
-			Fatal(err)
-		}
-		newAbs, err := filepath.Abs(newExtractedPath)
-		if err != nil {
-			Fatal(err)
-		}
-		if oldAbs != newAbs {
-			spinner, _ := Spinner.Start("Migrating extracted folder")
-			err := Copy(extractedPath, newExtractedPath, true, nil)
-			if err != nil {
-				spinner.Fail("Failed to migrate extracted folder")
-				Fatal(err)
-			}
-			os.RemoveAll(extractedPath)
-			spinner.Success("Migrated extracted folder")
-		}
-	}
-}
-
 func ReplaceEnvVarsInString(input string) string {
-	var replacements []string
-	for _, v := range os.Environ() {
-		pair := strings.SplitN(v, "=", 2)
-		replacements = append(replacements, "$"+pair[0], pair[1])
+	type envVar struct{ name, value string }
+	var vars []envVar
+	for _, entry := range os.Environ() {
+		name, value, ok := strings.Cut(entry, "=")
+		// Windows also lists hidden per-drive entries like "=C:=C:\path"
+		if !ok || name == "" {
+			continue
+		}
+		vars = append(vars, envVar{name, value})
 	}
-	replacer := strings.NewReplacer(replacements...)
-	return replacer.Replace(input)
+	slices.SortFunc(vars, func(a, b envVar) int { return len(b.name) - len(a.name) })
+	replacements := make([]string, 0, len(vars)*2)
+	for _, v := range vars {
+		replacements = append(replacements, "$"+v.name, v.value)
+	}
+	return strings.NewReplacer(replacements...).Replace(input)
 }
 
 func GetSpotifastFolder() string {
