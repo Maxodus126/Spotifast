@@ -120,7 +120,7 @@ func init() {
 	}
 
 	if isAdmin.Check(bypassAdminCheck) {
-		utils.PrintError("Spicetify should NOT be run with administrator or root privileges")
+		utils.PrintError("Spotifast should NOT be run with administrator or root privileges")
 		utils.PrintError("Doing so can cause Spotify to show a black/blank window after applying!")
 		utils.PrintError("This happens because Spotify (running as a normal user) can't access files modified with admin privileges")
 		utils.PrintInfo("If you understand the risks and need to continue, you can use the '--bypass-admin' flag.")
@@ -290,7 +290,7 @@ func main() {
 				childFlags = append(childFlags, "--bypass-admin")
 			}
 			if err := cmd.ReapplyAfterUpdate(ex, childFlags, !spotStat.IsBackupable()); err != nil {
-				utils.PrintError("Spicetify was updated, but re-applying failed")
+				utils.PrintError("Spotifast was updated, but re-applying failed")
 				utils.Fatal(err)
 			}
 		}
